@@ -33,10 +33,20 @@ object Quantum {
     }
 
     /** realApi.upload: path = join(dir, nombre), override=false. */
-    fun urlSubir(server: String, source: String, ruta: String): String =
-        "$server/api/resources?source=${enc(source)}&path=${enc(ruta)}&override=false"
+    fun urlSubir(server: String, source: String, ruta: String, sobrescribir: Boolean = false): String =
+        "$server/api/resources?source=${enc(source)}&path=${enc(ruta)}&override=$sobrescribir"
+
+    /** realApi.list: GET /api/resources?source=SRC&path=qp(ruta) → {files:[{name,size,…}], folders:[…]}. */
+    fun urlListar(server: String, source: String, ruta: String): String =
+        "$server/api/resources?source=${enc(source)}&path=${enc(ruta)}"
 
     fun urlRenovar(server: String): String = "$server/api/auth/renew"
+
+    /** realApi.login: POST /api/auth/login?username=U con la contraseña codificada en la cabecera X-Password → JWT como texto. */
+    fun urlLogin(server: String, usuario: String): String = "$server/api/auth/login?username=${enc(usuario)}"
+
+    /** realApi.logout: POST /api/auth/logout con Authorization: Bearer TOKEN. */
+    fun urlLogout(server: String): String = "$server/api/auth/logout"
 
     /** Igual que la web: (await r.text()).trim().replace(/^"|"$/g, '') */
     fun limpiarToken(t: String): String = t.trim().removePrefix("\"").removeSuffix("\"")

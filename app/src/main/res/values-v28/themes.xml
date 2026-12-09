@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 9+: botones de los diálogos con el estilo del fabricante (DeviceDefault) -->
+    <style name="MiNube.DialogoBoton" parent="@android:style/Widget.DeviceDefault.Button.Borderless.Colored">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+</resources>

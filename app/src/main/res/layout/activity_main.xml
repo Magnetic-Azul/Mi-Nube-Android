@@ -2,10 +2,11 @@
 <!-- Raíz a pantalla completa: solo recibe como padding los lados y el teclado; la web se dibuja bajo las barras
      del sistema y la pantalla de conexión y la tarjeta de compartir se apartan de ellas (ver MainActivity.aplicarInsets) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MergeRootFrame"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/entrada_fondo">
+    android:layout_height="match_parent">
 
     <WebView
         android:id="@+id/web"
@@ -68,7 +69,10 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+            <!-- Hueco hasta el logo. Si el panel no cabe debajo (tableta o móvil en horizontal), MainActivity.encajarPanel
+                 lo acorta y sube el logo lo mismo; si aun así no cabe, el panel se desplaza. -->
             <View
+                android:id="@+id/conexionHueco"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1" />
@@ -77,14 +81,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="96dp" />
 
-            <!-- Fijo, sin desplazamiento (ScrollView descartado a propósito) -->
-            <FrameLayout
+            <!-- Solo se desplaza si el contenido no cabe ni subiendo el logo (en vertical, en el móvil, cabe y no se mueve) -->
+            <ScrollView
                 android:id="@+id/conexionScroll"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1">
+                android:layout_weight="1"
+                android:scrollbars="none">
 
                 <LinearLayout
+                    android:id="@+id/conexionContenido"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -160,7 +166,7 @@
                         android:textColor="@color/texto_suave"
                         android:textSize="14sp" />
                 </LinearLayout>
-            </FrameLayout>
+            </ScrollView>
         </LinearLayout>
     </FrameLayout>
 

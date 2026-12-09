@@ -2,4 +2,12 @@
 <resources>
     <color name="acento">#6C9EF0</color>
     <color name="barra">#2F5FB0</color>
+    <color name="ajustes_fondo">#121316</color>
+    <color name="ajustes_tarjeta">#1E2026</color>
+    <color name="ajustes_texto">#ECEDEF</color>
+    <color name="ajustes_suave">#AEB2BA</color>
+    <color name="ajustes_borde">#3C3F46</color>
+    <color name="ajustes_acento">#8AB4F8</color>
+    <color name="ajustes_acento_fondo">#1F2D45</color>
+    <color name="ajustes_aviso">#F2B8B5</color>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recuadro del estado (activada, última revisión, errores) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/ajustes_acento_fondo" />
+    <corners android:radius="12dp" />
+</shape>

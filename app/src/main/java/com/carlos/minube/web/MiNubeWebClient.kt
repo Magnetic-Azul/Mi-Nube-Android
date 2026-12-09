@@ -8,6 +8,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.net.toUri
 
 /** Navegación de la web: lo del servidor se queda dentro; los enlaces externos se abren fuera. */
 class MiNubeWebClient(private val host: String?, private val l: Listener) : WebViewClient() {
@@ -18,7 +19,7 @@ class MiNubeWebClient(private val host: String?, private val l: Listener) : WebV
         private set
 
     private fun marcar(url: String?) {
-        val u = url?.let { Uri.parse(it) }
+        val u = url?.toUri()
         enServidor = u != null && host != null && u.scheme == "https" && u.host.equals(host, ignoreCase = true)
     }
 

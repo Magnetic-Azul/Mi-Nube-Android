@@ -65,7 +65,89 @@
     <string name="upd_fallo_instalar">No se pudo instalar la actualización: %1$s</string>
     <string name="upd_confirmar">Toca aquí para terminar de actualizar Mi Nube</string>
 
-    <string name="descargando">Descargando «%1$s»…</string>
+    <!-- Subida automática -->
+    <string name="auto_titulo">Subida automática</string>
+    <string name="auto_atajo">Subida automática</string>
+    <string name="auto_explicacion">Mi Nube sube solas las fotos y vídeos de las carpetas que elijas del móvil a tu carpeta de la nube, y después los nuevos que vayan apareciendo. Nunca borra nada, ni en el móvil ni en la nube.</string>
+    <string name="auto_activar">Activar la subida automática</string>
+    <string name="auto_persona">¿A la carpeta de quién?</string>
+    <string name="auto_carpeta">Carpetas del móvil</string>
+    <string name="auto_sin_carpeta">Ninguna todavía. La de la cámara suele ser DCIM/Camera y la de WhatsApp, Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images.</string>
+    <string name="auto_elegir">Añadir carpeta</string>
+    <string name="auto_carpeta_fallo">No se pudo usar esa carpeta. Prueba con otra.</string>
+    <string name="auto_falta_carpeta">Primero añade al menos una carpeta del móvil.</string>
+    <string name="auto_destino">Guardar en esta carpeta de la nube</string>
+    <string name="auto_solo_wifi">Solo con wifi (no gasta datos móviles)</string>
+    <string name="auto_solo_cargando">Solo mientras el móvil se carga</string>
+    <string name="auto_existentes">Las fotos que ya hay en la carpeta</string>
+    <string name="auto_solo_nuevas">Subir solo las nuevas, a partir de ahora</string>
+    <string name="auto_todas">Subir también las que ya hay</string>
+    <string name="auto_ahora">Subir ahora</string>
+    <string name="auto_quitar">Quitar</string>
+    <string name="auto_carpeta_repetida">Esa carpeta ya está en la lista.</string>
+    <string name="auto_carpeta_nueva_titulo">¿Subir también lo que ya hay?</string>
+    <plurals name="auto_carpeta_nueva_msg">
+        <item quantity="one">En «%1$s» ya hay %2$d foto o vídeo. ¿Lo subo también o solo los nuevos a partir de ahora?</item>
+        <item quantity="other">En «%1$s» ya hay %2$d fotos y vídeos. ¿Los subo también o solo los nuevos a partir de ahora?</item>
+    </plurals>
+    <string name="auto_destino_sub">→ %1$s/%2$s</string>
+    <string name="auto_subir_tambien">Subir también</string>
+    <string name="auto_solo_nuevos">Solo los nuevos</string>
+    <string name="auto_destino_nota">Cada carpeta del móvil va a su propia subcarpeta: «%1$s/Camera», «%1$s/WhatsApp Images»…</string>
+    <string name="auto_modo_diario">Una vez al día, a la hora que elijas:</string>
+    <string name="auto_hora">A las %1$s</string>
+    <string name="auto_estado_proxima">Próxima subida: %1$s</string>
+    <string name="auto_hoy">hoy a las %1$s</string>
+    <string name="auto_manana">mañana a las %1$s</string>
+    <string name="auto_sin_permiso_carpeta">Mi Nube ya no puede leer una de las carpetas del móvil. Quítala y vuelve a añadirla en «Subida automática».</string>
+    <string name="auto_fallo_leer">No se pudo leer la carpeta del móvil.</string>
+    <string name="auto_falta_clave">Falta la contraseña. Vuelve a activar la subida automática.</string>
+    <string name="auto_clave_cambiada">La contraseña de %1$s ha cambiado. Vuelve a activar la subida automática.</string>
+    <string name="auto_esperando_wifi">Esperando una wifi (está marcado «Solo con wifi»).</string>
+    <string name="auto_fallo_raro">Algo falló al subir: %1$s</string>
+    <string name="auto_sec_que">Qué se sube</string>
+    <string name="auto_sec_cuando">Cuándo</string>
+    <plurals name="auto_detalle">
+        <item quantity="one">%1$d foto o vídeo en el móvil, %2$d por subir.</item>
+        <item quantity="other">%1$d fotos y vídeos en el móvil, %2$d por subir.</item>
+    </plurals>
+    <string name="auto_nota">Si borras algo de la nube y sigue en el móvil, se vuelve a subir. Para que no vuelva, bórralo también del móvil. Necesita Tailscale encendido. Para que Mi Nube pueda entrar sola, guarda tu contraseña cifrada en este móvil; al desactivar la subida automática se borra.</string>
+    <string name="auto_clave_titulo">Contraseña de %1$s</string>
+    <string name="auto_clave_mensaje">Es la misma con la que entras en Mi Nube. Se guarda cifrada en este móvil solo para la subida automática.</string>
+    <string name="auto_clave_hint">Contraseña</string>
+    <string name="auto_clave_si">Activar</string>
+    <string name="auto_comprobando">Comprobando la contraseña…</string>
+    <string name="auto_clave_mal">Contraseña incorrecta.</string>
+    <string name="auto_clave_espera">Demasiados intentos. Espera unos minutos y vuelve a probar.</string>
+    <string name="auto_sin_conexion">No hay conexión con el servidor. Comprueba que Tailscale esté encendido.</string>
+    <string name="auto_activada">Subida automática activada</string>
+    <string name="auto_desactivada">Subida automática desactivada. Se ha borrado la contraseña guardada.</string>
+    <string name="auto_estado_activa">Activada: sube a la carpeta de %1$s, en «%2$s».</string>
+    <string name="auto_estado_subiendo">Subiendo ahora…</string>
+    <string name="auto_prog_esperando">Esperando conexión para empezar…</string>
+    <string name="auto_prog_buscar">Buscando fotos y vídeos en el móvil…</string>
+    <string name="auto_prog_comprobar">Comparando con la nube: %1$d de %2$d</string>
+    <string name="auto_prog_subir">Subiendo %1$d de %2$d (%3$d %%)</string>
+    <string name="auto_prog_fin">Terminando…</string>
+    <string name="auto_prog_bytes">%1$s de %2$s</string>
+    <string name="auto_prog_velocidad">%1$s/s</string>
+    <string name="auto_prog_queda_poco">queda menos de 1 min</string>
+    <string name="auto_prog_queda_min">quedan unos %1$d min</string>
+    <string name="auto_prog_queda_h">quedan aprox. %1$d h %2$d min</string>
+    <plurals name="auto_prog_nuevos">
+        <item quantity="one">%1$d subido</item>
+        <item quantity="other">%1$d subidos</item>
+    </plurals>
+    <string name="auto_estado_revision">Última revisión: %1$s</string>
+    <string name="auto_estado_subida">Última subida: %1$s (%2$d en total)</string>
+    <string name="auto_notif_titulo">Subiendo fotos a Mi Nube</string>
+    <string name="auto_notif_progreso">%1$d de %2$d</string>
+    <string name="auto_error">No se pudieron subir las fotos: %1$s</string>
+    <plurals name="auto_subidos">
+        <item quantity="one">✓ %1$d foto o vídeo subido a «%2$s»</item>
+        <item quantity="other">✓ %1$d fotos y vídeos subidos a «%2$s»</item>
+    </plurals>
+
     <string name="descarga_fallo">No se pudo iniciar la descarga.</string>
     <string name="abrir_enlace_fallo">No hay ninguna app para abrir este enlace.</string>
 </resources>

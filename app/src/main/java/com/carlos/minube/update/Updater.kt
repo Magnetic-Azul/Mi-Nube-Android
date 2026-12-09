@@ -27,6 +27,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import androidx.core.net.toUri
 
 /**
  * Auto-actualizador por GitHub Releases.
@@ -164,7 +165,7 @@ class Updater(private val act: ComponentActivity) {
                 .setTitle(R.string.upd_permiso_titulo)
                 .setMessage(R.string.upd_permiso)
                 .setPositiveButton(R.string.upd_permiso_ir) { _, _ ->
-                    act.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${act.packageName}")))
+                    act.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${act.packageName}".toUri()))
                 }
                 .setNegativeButton(R.string.upd_no) { _, _ -> pendientePermiso = null }
                 .show()
@@ -190,11 +191,11 @@ class Updater(private val act: ComponentActivity) {
         val dm = act.getSystemService(DownloadManager::class.java)
         val id = try {
             dm.enqueue(
-                DownloadManager.Request(Uri.parse(v.apkUrl))
+                DownloadManager.Request(v.apkUrl.toUri())
                     .setTitle("Mi Nube ${v.nombre}")
                     .setMimeType("application/vnd.android.package-archive")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-                    .setDestinationUri(Uri.fromFile(f))
+                    .setDestinationUri(f.toUri())
             )
         } catch (e: Exception) {
             toast(act.getString(R.string.upd_fallo_descarga)); return

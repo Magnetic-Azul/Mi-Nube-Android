@@ -24,7 +24,7 @@ android {
     defaultConfig {
         applicationId = "com.carlos.minube"   // no cambiar nunca: si cambia, no se puede actualizar encima
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 37         // Android 17
         versionCode = cfg("MINUBE_VERSION_CODE").toIntOrNull() ?: 1
         versionName = cfg("MINUBE_VERSION_NAME").ifEmpty { "0.0.0-dev" }
 

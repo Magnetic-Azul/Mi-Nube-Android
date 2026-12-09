@@ -13,4 +13,13 @@
     <color name="barra">#2F6FDB</color>
     <!-- Fondo del icono adaptativo: el mismo gris casi negro del logo de la web (icon-192.png) -->
     <color name="icono_fondo">#161616</color>
+    <!-- Pantalla «Subida automática»: sigue el tema del sistema (variantes en values-night) -->
+    <color name="ajustes_fondo">#F2F3F5</color>
+    <color name="ajustes_tarjeta">#FFFFFF</color>
+    <color name="ajustes_texto">#1C1C1E</color>
+    <color name="ajustes_suave">#5F6368</color>
+    <color name="ajustes_borde">#DADCE0</color>
+    <color name="ajustes_acento">#2F6FDB</color>
+    <color name="ajustes_acento_fondo">#E3ECFB</color>
+    <color name="ajustes_aviso">#B3261E</color>
 </resources>

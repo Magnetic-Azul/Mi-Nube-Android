@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Environment
 import android.webkit.URLUtil
 import java.net.URLDecoder
+import androidx.core.net.toUri
 
 /** Descargas de la web → DownloadManager (el token va en la URL como ?auth=, así que no hacen falta cookies). */
 object Downloads {
@@ -13,11 +14,11 @@ object Downloads {
     /** Devuelve el nombre del archivo si la descarga se encoló, o null si falló. */
     fun iniciar(ctx: Context, url: String, userAgent: String?, contentDisposition: String?, mime: String?, serverHost: String?): String? {
         // Solo https y solo del propio servidor: nunca descargas de otros sitios ni sin cifrar
-        val u = Uri.parse(url)
+        val u = url.toUri()
         if (u.scheme != "https" || serverHost == null || !u.host.equals(serverHost, ignoreCase = true)) return null
         val nombre = nombreArchivo(url, contentDisposition, mime)
         return try {
-            val req = DownloadManager.Request(Uri.parse(url))
+            val req = DownloadManager.Request(u)
                 .setTitle(nombre)
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, nombre)
@@ -39,7 +40,7 @@ object Downloads {
     }
 
     private fun nombreDesdeQuantum(url: String): String? {
-        val u = Uri.parse(url)
+        val u = url.toUri()
         if (u.path?.endsWith("/api/resources/download") != true) return null
         val files = u.getQueryParameters("file")
         if (files.isEmpty()) return null

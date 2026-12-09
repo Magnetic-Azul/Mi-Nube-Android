@@ -27,6 +27,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -73,6 +74,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import androidx.core.net.toUri
+import androidx.core.view.isVisible
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import android.app.ActivityOptions
 
 class MainActivity : ComponentActivity(), MiNubeWebClient.Listener, MiNubeChromeClient.Listener {
 
@@ -112,15 +118,17 @@ if(typeof go==='function'&&typeof S!=='undefined'&&S.mode==='browse')go(S.path,{
 
         /** Color real de la cabecera de la web (vale para oklab/color-mix): se pinta igual la zona de la barra de estado. */
         private const val JS_COLOR = """(function(){try{
-var cv=document.createElement('canvas');cv.width=cv.height=1;var x=cv.getContext('2d');
-function rgba(c){x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);return x.getImageData(0,0,1,1).data;}
+var x=null;
+function rgba(c){var m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/.exec(c);if(m)return [+m[1],+m[2],+m[3],m[4]==null?255:Math.round(m[4]*255)];
+if(!x){var cv=document.createElement('canvas');cv.width=cv.height=1;x=cv.getContext('2d',{willReadFrequently:true});}
+x.clearRect(0,0,1,1);x.fillStyle='#000';x.fillStyle=c;x.fillRect(0,0,1,1);return x.getImageData(0,0,1,1).data;}
 var el=document.elementFromPoint(innerWidth/2,2)||document.body;
 while(el){var c=getComputedStyle(el).backgroundColor;if(c&&c!=='transparent'&&!/,\s*0\)$/.test(c)){var d=rgba(c);if(d[3]>200)return [d[0],d[1],d[2]];}el=el.parentElement;}
 var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');return [d2[0],d2[1],d2[2]];}catch(e){return null;}})()"""
     }
 
     private val serverUrl = BuildConfig.SERVER_URL
-    private val serverHost: String? = Uri.parse(serverUrl).host
+    private val serverHost: String? = serverUrl.toUri().host
 
     private lateinit var root: FrameLayout
     private lateinit var web: WebView
@@ -128,6 +136,8 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
     private lateinit var conexion: View
     private lateinit var conexionPanel: View
     private lateinit var conexionScroll: View
+    private lateinit var conexionHueco: View
+    private lateinit var conexionContenido: View
     private lateinit var reintentarSpinner: View
     private lateinit var conexionFondo: View
     private lateinit var conexionLogo: View
@@ -156,7 +166,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
     private var revelando = false
     private var preparando = false
     private var latido: ObjectAnimator? = null
-    private val avisoLento = Runnable { if (conexion.visibility == View.VISIBLE && !revelando) conexionTexto.setText(R.string.conectando_lento) }
+    private val avisoLento = Runnable { if (conexion.isVisible && !revelando) conexionTexto.setText(R.string.conectando_lento) }
     private val suave = PathInterpolator(0.16f, 1f, 0.3f, 1f)   // desaceleración exponencial: llega con calma
     private var comprobando: Job? = null
     private var timeoutCarga: Job? = null
@@ -214,6 +224,14 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         conexion = findViewById(R.id.conexion)
         conexionPanel = findViewById(R.id.conexionPanel)
         conexionScroll = findViewById(R.id.conexionScroll)
+        conexionHueco = findViewById(R.id.conexionHueco)
+        conexionContenido = findViewById(R.id.conexionContenido)
+        // Tamaño de ventana o textos distintos → se recoloca el panel (después de la pasada de layout, no dentro)
+        val recolocar = View.OnLayoutChangeListener { _, l, t, r, b, ol, ot, or_, ob ->
+            if (r - l != or_ - ol || b - t != ob - ot) conexionPanel.post { encajarPanel() }
+        }
+        conexionPanel.addOnLayoutChangeListener(recolocar)
+        conexionContenido.addOnLayoutChangeListener(recolocar)
         reintentarSpinner = findViewById(R.id.reintentarSpinner)
         conexionFondo = findViewById(R.id.conexionFondo)
         conexionLogo = findViewById(R.id.conexionLogo)
@@ -256,10 +274,12 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         })
 
         registrarAtajo()
+        runCatching { com.carlos.minube.auto.AutoUploadWorker.programar(this) }   // por si se perdió la alarma diaria
         escucharRed()
         sincronizarColorPeriodicamente()
         pedirNotificacionesUnaVez()
 
+        runCatching { startService(Intent(this, CierreService::class.java)) }   // avisa de «quitar de recientes»
         comprobarYCargar()
         procesarIntent(intent)
         updater.comprobarAlArrancar()
@@ -386,7 +406,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
                 val imm = getSystemService(InputMethodManager::class.java)
                 if (mostrar) {
                     web.requestFocus()
-                    imm?.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT)
+                    imm?.showSoftInput(web, 0)
                 } else {
                     WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
                     imm?.hideSoftInputFromWindow(web.windowToken, 0)
@@ -413,12 +433,37 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             getSharedPreferences("minube", MODE_PRIVATE).edit { putString("persona", limpio) }
         }
 
+        /** Abre los ajustes de la subida automática de fotos (menú inferior de la web). */
+        @JavascriptInterface
+        fun subidaAuto() {
+            if (!ok) return
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                // Entra desde la derecha mientras la web se aparta un poco (como pasar de pantalla); al volver, al revés
+                startActivity(
+                    Intent(this@MainActivity, com.carlos.minube.auto.AutoActivity::class.java),
+                    ActivityOptions.makeCustomAnimation(this@MainActivity, R.anim.entra_derecha, R.anim.aparta_izquierda).toBundle()
+                )
+            }
+        }
+
+        /** Tema elegido en la web («dark» / «light»): la pantalla de la subida automática lo sigue (no el del sistema). */
+        @JavascriptInterface
+        fun tema(t: String) {
+            if (!ok || (t != "dark" && t != "light")) return
+            getSharedPreferences("minube", MODE_PRIVATE).edit { putString("tema", t) }
+        }
+
+        /** true si la subida automática está activada (la web lo muestra en el menú). */
+        @JavascriptInterface
+        fun subidaAutoActiva(): Boolean = ok && com.carlos.minube.auto.AutoConfig.leer(this@MainActivity).activo
+
         @JavascriptInterface
         fun buscarActualizaciones() {
             if (!ok) return
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                val host = web.url?.let { Uri.parse(it).host }
+                val host = web.url?.toUri()?.host
                 if (host != null && serverHost != null && host.equals(serverHost, ignoreCase = true)) {
                     updater.comprobar(manual = true)
                 }
@@ -471,7 +516,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
 
     /** Botón «Reintentar» del panel de error: «Comprobando…» con indicador mientras hay una comprobación. */
     private fun mostrarComprobando(activo: Boolean, puedeReintentar: Boolean = false) {
-        if (conexionPanel.visibility != View.VISIBLE) return
+        if (!conexionPanel.isVisible) return
         btnReintentar.setText(if (activo) R.string.btn_comprobando else R.string.btn_reintentar)
         // Mientras comprueba, el mensaje de error anterior (p. ej. «Tailscale está apagado») ya no es cierto
         if (activo) gateMensaje.setText(R.string.gate_comprobando)
@@ -487,7 +532,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         errorPrincipal = false
         // no-cache: revalida el HTML para ver al momento lo último subido al servidor (miniaturas, etc. siguen en caché)
         web.loadUrl("$serverUrl/", mapOf("Cache-Control" to "no-cache"))
-        if (conexion.visibility == View.VISIBLE) { web.alpha = 1f; web.visibility = View.VISIBLE }   // se calienta ya, tapada por la conexión (opaca): sin alpha<1, que crearía una capa aparte
+        if (conexion.isVisible) { web.alpha = 1f; web.visibility = View.VISIBLE }   // se calienta ya, tapada por la conexión (opaca): sin alpha<1, que crearía una capa aparte
         timeoutCarga?.cancel()
         timeoutCarga = lifecycleScope.launch {
             delay(TIMEOUT_CARGA_MS)
@@ -612,7 +657,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         if (webLista) return                       // la web ya está a la vista: no se tapa
         conexionPanel.animate().cancel(); conexionPanel.visibility = View.GONE
         conexionSpinner.visibility = View.VISIBLE
-        if (conexion.visibility == View.VISIBLE && !revelando && latido != null) return   // ya se está mostrando
+        if (conexion.isVisible && !revelando && latido != null) return   // ya se está mostrando
         revelando = false
         conexion.animate().cancel(); conexionFondo.animate().cancel(); conexionLogo.animate().cancel(); conexionSpinner.animate().cancel(); conexionTexto.animate().cancel()
         conexion.visibility = View.VISIBLE
@@ -679,18 +724,20 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         conexionSpinner.animate().cancel(); conexionTexto.animate().cancel()
         conexion.visibility = View.VISIBLE
         conexion.alpha = 1f; conexionFondo.alpha = 1f
-        conexionLogo.translationY = 0f; conexionLogo.scaleX = 1f; conexionLogo.scaleY = 1f; conexionLogo.alpha = 1f
+        if (!conexionPanel.isVisible) conexionLogo.translationY = 0f   // con el panel ya fuera, el logo sigue donde lo dejó encajarPanel
+        conexionLogo.scaleX = 1f; conexionLogo.scaleY = 1f; conexionLogo.alpha = 1f
         conexionSpinner.visibility = View.GONE; conexionSpinner.alpha = 0f
         conexionTexto.alpha = 0f
         revelando = false; preparando = false
         web.visibility = View.INVISIBLE
         web.alpha = 1f
-        if (conexionPanel.visibility != View.VISIBLE) {
+        if (!conexionPanel.isVisible) {
             conexionScroll.scrollTo(0, 0)
             conexionPanel.alpha = 0f
             conexionPanel.visibility = View.VISIBLE
             conexionPanel.animate().alpha(1f).setStartDelay(0).setDuration(220).start()
         }
+        conexionPanel.post { encajarPanel() }
         mostrarComprobando(false)
         gateTitulo.setText(R.string.gate_titulo_error)
         gateMensaje.visibility = View.VISIBLE
@@ -716,11 +763,36 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         }
     }
 
+    /**
+     * Pantallas grandes o en horizontal (desde Android 17 una tableta gira siempre): el panel no pasa de 480 dp de ancho
+     * y, si no cabe bajo el logo, el logo sube lo justo (sin pegarse a la barra de estado). Lo que aun así no quepa se desplaza.
+     */
+    private fun encajarPanel() {
+        if (!conexionPanel.isVisible || conexionPanel.height == 0) return
+        val d = resources.displayMetrics.density
+        val lado = (32 * d).toInt() + ((conexionPanel.width - 480 * d) / 2).toInt().coerceAtLeast(0)
+        if (conexionContenido.paddingLeft != lado) {
+            conexionContenido.setPadding(lado, conexionContenido.paddingTop, lado, conexionContenido.paddingBottom)
+        }
+        val logo = conexionLogo.height
+        val centrado = (conexionPanel.height - logo) / 2
+        val falta = conexionContenido.height + conexionScroll.paddingBottom - (conexionPanel.height - centrado - logo)
+        val sube = falta.coerceIn(0, (centrado - (insetArriba * d + 16 * d).toInt()).coerceAtLeast(0))
+        val lp = conexionHueco.layoutParams as LinearLayout.LayoutParams
+        val alto = if (sube == 0) 0 else centrado - sube
+        if (lp.height != alto || lp.weight != (if (sube == 0) 1f else 0f)) {
+            lp.height = alto; lp.weight = if (sube == 0) 1f else 0f
+            conexionHueco.layoutParams = lp
+        }
+        if (!revelando) conexionLogo.translationY = -sube.toFloat()
+    }
+
     private fun mostrarWeb() {
         mostrandoError = false
+        if (conexionLogo.translationY != 0f) conexionLogo.animate().translationY(0f).setDuration(200).setInterpolator(suave).start()
         conexionPanel.animate().cancel()
-        if (conexion.visibility != View.VISIBLE) { conexionPanel.visibility = View.GONE; web.alpha = 1f; web.visibility = View.VISIBLE; yaRevelada = true; return }
-        if (!yaRevelada && conexionPanel.visibility == View.VISIBLE) {
+        if (!conexion.isVisible) { conexionPanel.visibility = View.GONE; web.alpha = 1f; web.visibility = View.VISIBLE; yaRevelada = true; return }
+        if (!yaRevelada && conexionPanel.isVisible) {
             // Primera entrada tras un error: el panel se funde mientras la web se calienta (no se quita de golpe)
             conexionPanel.animate().alpha(0f).setStartDelay(0).setDuration(150).withEndAction { conexionPanel.visibility = View.GONE }.start()
         } else {
@@ -765,11 +837,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             }
         }
         web.postDelayed(listo, 700)
-        if (Build.VERSION.SDK_INT >= 23) {
-            web.postVisualStateCallback(1L, object : WebView.VisualStateCallback() {
-                override fun onComplete(requestId: Long) { web.removeCallbacks(listo); listo.run() }
-            })
-        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.VISUAL_STATE_CALLBACK)) WebViewCompat.postVisualStateCallback(web, 1L) { web.removeCallbacks(listo); listo.run() }
     }
 
     /** Espera a que la web esté fluida (o, como mucho, ASENTAR_MAX_MS) antes de lanzar la entrada animada. */
@@ -811,19 +879,17 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             conexionSpinner.visibility = View.GONE      // un ProgressBar sigue invalidando cada fotograma aunque esté transparente
             web.evaluateJavascript("(window.MiNubeEntrada?MiNubeEntrada($escala):null)") { res ->
                 if (!revelando) return@evaluateJavascript
-                if (res == "\"v\"" && Build.VERSION.SDK_INT >= 23) {
+                if (res == "\"v\"" && WebViewFeature.isFeatureSupported(WebViewFeature.VISUAL_STATE_CALLBACK)) {
                     // La web ya tiene su logo volando exactamente donde estaba el nuestro: se retira la conexión
                     // El aviso del WebView dice que su estado está listo, pero el logo nuevo puede no estar aún rasterizado en la GPU:
                     // se deja la conexión 140 ms más (el logo de la web está debajo, en el mismo sitio y quieto, y no empieza a moverse
                     // hasta los 260 ms) para que el relevo no deje un fotograma sin logo.
                     val salvaguarda = Runnable { if (revelando) soltarYQuitar() }
                     web.postDelayed(salvaguarda, 600)
-                    web.postVisualStateCallback(2L, object : WebView.VisualStateCallback() {
-                        override fun onComplete(requestId: Long) {
-                            web.removeCallbacks(salvaguarda)
-                            web.postDelayed({ if (revelando) soltarYQuitar() }, 140)
-                        }
-                    })
+                    WebViewCompat.postVisualStateCallback(web, 2L) {
+                        web.removeCallbacks(salvaguarda)
+                        web.postDelayed({ if (revelando) soltarYQuitar() }, 140)
+                    }
                 } else {
                     // Sin viaje de logo: la conexión se funde y aparece la web
                     conexion.animate().alpha(0f).setDuration(320).setInterpolator(suave).withEndAction { if (revelando) quitarConexion() }.start()
@@ -839,9 +905,9 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             startActivity(i); return
         }
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${Connectivity.TAILSCALE_PKG}")))
+            startActivity(Intent(Intent.ACTION_VIEW, "market://details?id=${Connectivity.TAILSCALE_PKG}".toUri()))
         } catch (e: ActivityNotFoundException) {
-            abrirFuera(Uri.parse("https://play.google.com/store/apps/details?id=${Connectivity.TAILSCALE_PKG}"))
+            abrirFuera("https://play.google.com/store/apps/details?id=${Connectivity.TAILSCALE_PKG}".toUri())
         }
     }
 
@@ -1027,8 +1093,18 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         }
     }
 
-    /** Pulsación larga en el icono → «Buscar actualización» (sin tocar el HTML). */
+    /** Pulsación larga en el icono → «Subida automática» y «Buscar actualización» (sin tocar el HTML). */
     private fun registrarAtajo() {
+        runCatching {
+            ShortcutManagerCompat.pushDynamicShortcut(
+                this,
+                ShortcutInfoCompat.Builder(this, "subida-auto")
+                    .setShortLabel(getString(R.string.auto_atajo))
+                    .setIcon(IconCompat.createWithResource(this, R.mipmap.ic_launcher))
+                    .setIntent(Intent(this, com.carlos.minube.auto.AutoActivity::class.java).setAction(Intent.ACTION_VIEW))
+                    .build()
+            )
+        }
         runCatching {
             ShortcutManagerCompat.pushDynamicShortcut(
                 this,

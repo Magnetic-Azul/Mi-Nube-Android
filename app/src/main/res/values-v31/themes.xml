@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: splash con el logo pequeño centrado, igual que la pantalla de conexión (claro u oscuro según Base.Theme.MiNube) -->
+    <style name="Theme.MiNube" parent="Base.Theme.MiNube">
+        <item name="android:windowSplashScreenBackground">@color/entrada_fondo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+    </style>
+</resources>

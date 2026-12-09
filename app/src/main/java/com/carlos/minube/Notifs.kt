@@ -17,6 +17,8 @@ object Notifs {
 
     const val ID_SUBIDA_PROGRESO = 4101
     const val ID_SUBIDA_RESULTADO = 4102
+    const val ID_AUTO_PROGRESO = 4103
+    const val ID_AUTO_RESULTADO = 4104
     const val ID_INSTALAR = 4201
 
     fun crearCanales(ctx: Context) {

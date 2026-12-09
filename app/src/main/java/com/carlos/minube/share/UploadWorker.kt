@@ -117,9 +117,10 @@ class UploadWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
         var nombre = f.name
         var renovado = false
         var k = 2
+        val tam = f.length()
         while (true) {
             val code = enviar(Quantum.urlSubir(server, source, "$CARPETA/$nombre"), f) { enviados ->
-                val pct = if (f.length() > 0) (enviados * 100 / f.length()).toInt() else 100
+                val pct = if (tam > 0) (enviados * 100 / tam).toInt() else 100
                 notificarProgreso(i, total, pct)
             }
             when {

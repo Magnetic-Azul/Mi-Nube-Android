@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Progreso de subidas y aviso de actualización (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Subida automática diaria: volver a programar la hora tras reiniciar el móvil -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Subidas largas de lo compartido (WorkManager en primer plano) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -23,12 +25,14 @@
 
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.MiNube"
-        tools:targetApi="35">
+        tools:targetApi="37">
 
         <!-- configChanges: girar el móvil o cambiar de tema NO recarga la web (no se pierde la sesión) -->
         <activity
@@ -64,10 +68,37 @@
             </intent-filter>
         </activity>
 
+        <!-- Ajustes de la subida automática de fotos (desde la web, el atajo del icono o su notificación) -->
+        <activity
+            android:name=".auto.AutoActivity"
+            android:theme="@style/Theme.MiNube.Ajustes"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="false"
+            android:label="@string/auto_titulo"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Subida automática diaria: alarma a la hora elegida, y reprogramarla al reiniciar, actualizar o cambiar la hora -->
+        <receiver
+            android:name=".auto.AutoAlarma"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Resultado de la instalación de una actualización (PackageInstaller) -->
         <receiver
             android:name=".update.InstallReceiver"
             android:exported="false" />
+
+        <!-- Detecta «quitar de recientes» para que reabrir sea siempre un arranque limpio (ver CierreService) -->
+        <service
+            android:name=".CierreService"
+            android:exported="false"
+            android:stopWithTask="false" />
 
         <!-- Servicio en primer plano de WorkManager: tipo dataSync obligatorio con targetSdk 34+ -->
         <service

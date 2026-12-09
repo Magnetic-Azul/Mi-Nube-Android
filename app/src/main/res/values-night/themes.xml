@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MiNube" parent="android:Theme.Material.NoActionBar">
+    <style name="Base.Theme.MiNube" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorPrimary">@color/acento</item>
         <item name="android:colorAccent">@color/acento</item>
         <item name="android:windowBackground">@color/entrada_fondo</item>
-        <!-- Android 12+: splash con el logo pequeño centrado, igual que la pantalla de conexión (en versiones anteriores se ignora) -->
-        <item name="android:windowSplashScreenBackground">@color/entrada_fondo</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:alertDialogTheme">@style/MiNube.Dialogo</item>
+    </style>
+
+    <style name="Theme.MiNube.Ajustes" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/ajustes_acento</item>
+        <item name="android:colorAccent">@color/ajustes_acento</item>
+        <item name="android:colorControlNormal">@color/ajustes_suave</item>
+        <item name="android:colorControlActivated">@color/ajustes_acento</item>
+        <item name="android:textColorPrimary">@color/ajustes_texto</item>
+        <item name="android:textColorSecondary">@color/ajustes_suave</item>
+        <item name="android:textColorHint">@color/ajustes_suave</item>
+        <item name="android:windowBackground">@color/ajustes_fondo</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:alertDialogTheme">@style/MiNube.Dialogo</item>

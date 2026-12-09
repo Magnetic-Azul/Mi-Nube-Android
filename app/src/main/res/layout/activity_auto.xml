@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ajustes de la subida automática (AutoActivity). Tema Theme.MiNube.Ajustes: claro u oscuro según el tema de Mi Nube. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/autoRaiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="true"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="4dp"
+            android:text="@string/auto_titulo"
+            android:textColor="@color/ajustes_texto"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="4dp"
+            android:lineSpacingMultiplier="1.15"
+            android:text="@string/auto_explicacion"
+            android:textColor="@color/ajustes_suave"
+            android:textSize="16sp" />
+
+        <!-- Interruptor y estado -->
+        <LinearLayout style="@style/MiNube.AutoTarjeta"
+            android:layout_marginTop="18dp">
+
+            <Switch
+                android:id="@+id/autoActivo"
+                style="@style/MiNube.AutoOpcion"
+                android:minHeight="56dp"
+                android:text="@string/auto_activar"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <!-- Recuadro de estado; mientras sube, con barra de progreso en tiempo real -->
+            <LinearLayout
+                android:id="@+id/autoEstadoCaja"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/ajustes_estado"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:id="@+id/autoEstado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingMultiplier="1.2"
+                    android:textColor="@color/ajustes_texto"
+                    android:textSize="15sp" />
+
+                <ProgressBar
+                    android:id="@+id/autoBarra"
+                    style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp"
+                    android:layout_marginTop="10dp"
+                    android:max="1000"
+                    android:progressBackgroundTint="@color/ajustes_borde"
+                    android:progressTint="@color/ajustes_acento"
+                    android:indeterminateTint="@color/ajustes_acento"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/autoEstadoDatos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/ajustes_suave"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/autoAhora"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/ajustes_boton"
+                android:minHeight="52dp"
+                android:stateListAnimator="@null"
+                android:text="@string/auto_ahora"
+                android:textAllCaps="false"
+                android:textColor="@color/ajustes_boton_texto"
+                android:textSize="17sp" />
+        </LinearLayout>
+
+        <!-- Qué se sube -->
+        <TextView
+            style="@style/MiNube.AutoEtiqueta"
+            android:paddingHorizontal="4dp"
+            android:text="@string/auto_sec_que" />
+
+        <LinearLayout style="@style/MiNube.AutoTarjeta"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/auto_persona"
+                android:textColor="@color/ajustes_suave"
+                android:textSize="14sp" />
+
+            <RadioGroup
+                android:id="@+id/autoPersona"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="@color/ajustes_borde" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/auto_carpeta"
+                android:textColor="@color/ajustes_suave"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/autoSinCarpetas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.15"
+                android:text="@string/auto_sin_carpeta"
+                android:textColor="@color/ajustes_suave"
+                android:textSize="15sp" />
+
+            <!-- Una fila por carpeta (nombre + «Quitar»), la rellena AutoActivity -->
+            <LinearLayout
+                android:id="@+id/autoCarpetas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/autoElegir"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/ajustes_boton_borde"
+                android:minHeight="44dp"
+                android:paddingHorizontal="20dp"
+                android:stateListAnimator="@null"
+                android:text="@string/auto_elegir"
+                android:textAllCaps="false"
+                android:textColor="@color/ajustes_borde_texto"
+                android:textSize="16sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="@color/ajustes_borde" />
+
+            <TextView
+                android:id="@+id/autoDestinoEtiqueta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@+id/autoDestino"
+                android:text="@string/auto_destino"
+                android:textColor="@color/ajustes_suave"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/autoDestino"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/ajustes_suave"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:minHeight="48dp"
+                android:textColor="@color/ajustes_opcion_texto"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/autoDestinoNota"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/ajustes_suave"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/autoExistentesGrupo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="@color/ajustes_borde" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auto_existentes"
+                    android:textColor="@color/ajustes_suave"
+                    android:textSize="14sp" />
+
+                <RadioGroup
+                    android:id="@+id/autoExistentes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <RadioButton
+                        android:id="@+id/autoTodas"
+                        style="@style/MiNube.AutoOpcion"
+                        android:checked="true"
+                        android:text="@string/auto_todas" />
+
+                    <RadioButton
+                        android:id="@+id/autoSoloNuevas"
+                        style="@style/MiNube.AutoOpcion"
+                        android:text="@string/auto_solo_nuevas" />
+                </RadioGroup>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Cuándo -->
+        <TextView
+            style="@style/MiNube.AutoEtiqueta"
+            android:paddingHorizontal="4dp"
+            android:text="@string/auto_sec_cuando" />
+
+        <LinearLayout style="@style/MiNube.AutoTarjeta"
+            android:layout_marginTop="4dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                style="@style/MiNube.AutoOpcion"
+                android:gravity="center_vertical"
+                android:text="@string/auto_modo_diario" />
+
+            <Button
+                android:id="@+id/autoHora"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/ajustes_boton_borde"
+                android:minHeight="44dp"
+                android:paddingHorizontal="20dp"
+                android:stateListAnimator="@null"
+                android:textAllCaps="false"
+                android:textColor="@color/ajustes_borde_texto"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="@color/ajustes_borde" />
+
+            <CheckBox
+                android:id="@+id/autoWifi"
+                style="@style/MiNube.AutoOpcion"
+                android:text="@string/auto_solo_wifi" />
+
+            <CheckBox
+                android:id="@+id/autoCargando"
+                style="@style/MiNube.AutoOpcion"
+                android:text="@string/auto_solo_cargando" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:paddingHorizontal="4dp"
+            android:lineSpacingMultiplier="1.15"
+            android:text="@string/auto_nota"
+            android:textColor="@color/ajustes_suave"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
