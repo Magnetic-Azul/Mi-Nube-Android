@@ -150,4 +150,9 @@
 
     <string name="descarga_fallo">No se pudo iniciar la descarga.</string>
     <string name="abrir_enlace_fallo">No hay ninguna app para abrir este enlace.</string>
+    <string name="huella_activar_titulo">Confirma tu huella</string>
+    <string name="huella_entrar_titulo">Entrar con la huella</string>
+    <string name="huella_usar_clave">Usar contraseña</string>
+    <string name="auto_volver">Volver</string>
+    <string name="auto_subtitulo">Fotos y vídeos del móvil, solos a tu carpeta</string>
 </resources>

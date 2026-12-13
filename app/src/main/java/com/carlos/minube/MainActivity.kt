@@ -458,6 +458,50 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         @JavascriptInterface
         fun subidaAutoActiva(): Boolean = ok && com.carlos.minube.auto.AutoConfig.leer(this@MainActivity).activo
 
+        // ---------- entrar con la huella (ver Huella) ----------
+
+        private fun idSeguro(id: String) = id.take(40).filter { it.isLetterOrDigit() || it == '_' || it == '-' }
+
+        @JavascriptInterface
+        fun huellaDisponible(): Boolean = ok && Huella.disponible(this@MainActivity)
+
+        @JavascriptInterface
+        fun huellaGuardada(id: String): Boolean = ok && Huella.guardada(this@MainActivity, idSeguro(id))
+
+        @JavascriptInterface
+        fun huellaOlvidar(id: String) {
+            if (ok) Huella.olvidar(this@MainActivity, idSeguro(id))
+        }
+
+        /** Guarda la contraseña (ya comprobada por la web) protegida con la huella. Responde en MiNubeHuellaRes. */
+        @JavascriptInterface
+        fun huellaActivar(id: String, clave: String) {
+            if (!ok) return
+            val limpio = idSeguro(id)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                Huella.guardar(this@MainActivity, limpio, clave) { error -> responderHuella("activar", limpio, error == null, error.orEmpty()) }
+            }
+        }
+
+        /** Pide la huella y devuelve la contraseña guardada a la web, que entra como siempre. */
+        @JavascriptInterface
+        fun huellaEntrar(id: String) {
+            if (!ok) return
+            val limpio = idSeguro(id)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                Huella.leer(this@MainActivity, limpio) { clave, error -> responderHuella("entrar", limpio, clave != null, clave ?: error.orEmpty()) }
+            }
+        }
+
+        /** Aviso de Android (abajo). Sustituye al anterior para que no se acumulen. */
+        @JavascriptInterface
+        fun aviso(t: String) {
+            if (!ok) return
+            runOnUiThread { if (!isFinishing && !isDestroyed) toast(t.take(160), Toast.LENGTH_SHORT) }
+        }
+
         @JavascriptInterface
         fun buscarActualizaciones() {
             if (!ok) return
@@ -469,6 +513,15 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
                 }
             }
         }
+    }
+
+    /** La respuesta de la huella solo se entrega si la página sigue siendo la de nuestro servidor. */
+    private fun responderHuella(op: String, id: String, bien: Boolean, dato: String) {
+        if (isFinishing || isDestroyed || !webClient.enServidor) return
+        web.evaluateJavascript(
+            "window.MiNubeHuellaRes&&MiNubeHuellaRes(${JSONObject.quote(op)},${JSONObject.quote(id)},$bien,${JSONObject.quote(dato)})",
+            null
+        )
     }
 
     /**
@@ -1024,7 +1077,8 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
 
     private fun descartarLote(lote: String) {
         com.carlos.minube.share.ShareCache.borrarLote(this, lote)
-        mostrarBarra(getString(R.string.share_cancelado), 4000)
+        shareBar.visibility = View.GONE
+        toast(getString(R.string.share_cancelado))
     }
 
     private fun encolarSubida(lote: String, token: String, source: String) {
@@ -1060,7 +1114,8 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
                             mostrarBarra(getString(R.string.share_subiendo, minOf(hechos + 1, total), total))
                         }
                         WorkInfo.State.SUCCEEDED -> {
-                            mostrarBarra(getString(R.string.share_ok), 5000)
+                            shareBar.visibility = View.GONE
+                            toast(getString(R.string.share_ok))
                             if (webLista) web.evaluateJavascript(JS_REFRESCAR, null)
                         }
                         WorkInfo.State.FAILED -> {
@@ -1117,5 +1172,10 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         }
     }
 
-    private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
+    private var avisoActual: Toast? = null
+
+    private fun toast(t: String, duracion: Int = Toast.LENGTH_LONG) {
+        avisoActual?.cancel()
+        avisoActual = Toast.makeText(this, t, duracion).also { it.show() }
+    }
 }
