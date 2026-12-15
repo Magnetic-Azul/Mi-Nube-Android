@@ -267,7 +267,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             override fun handleOnBackPressed() {
                 when {
                     customView != null -> ocultarPantallaCompleta(desdeWeb = false)
-                    webLista && !mostrandoError && web.canGoBack() -> web.goBack()   // la web decide (popstate)
+                    webLista && !mostrandoError -> atrasEnLaWeb()
                     else -> finish()
                 }
             }
@@ -283,6 +283,20 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         comprobarYCargar()
         procesarIntent(intent)
         updater.comprobarAlArrancar()
+    }
+
+    /**
+     * La web decide qué hace «atrás» (cerrar lo abierto, subir de carpeta…). No se usa el historial del WebView: se salta
+     * las entradas creadas sin un toque, y la segunda pulsación seguida cerraba la app.
+     */
+    private fun atrasEnLaWeb() {
+        web.evaluateJavascript("(window.MiNubeAtras?MiNubeAtras():null)") { atendido ->
+            when (atendido) {
+                "true" -> Unit
+                "false" -> finish()
+                else -> if (web.canGoBack()) web.goBack() else finish()   // web antigua
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
