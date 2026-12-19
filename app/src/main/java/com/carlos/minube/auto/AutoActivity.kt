@@ -19,6 +19,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.View
+import android.animation.ValueAnimator
 import android.view.animation.PathInterpolator
 import android.widget.Button
 import android.widget.CheckBox
@@ -125,7 +126,6 @@ class AutoActivity : ComponentActivity() {
         }
 
         findViewById<View>(R.id.autoVolver).setOnClickListener { finish() }
-        if (savedInstanceState == null) entradaEscalonada(findViewById(R.id.autoContenido))
 
         activo = findViewById(R.id.autoActivo)
         estado = findViewById(R.id.autoEstado)
@@ -193,18 +193,24 @@ class AutoActivity : ComponentActivity() {
             }
         }
         pintar()
+        if (savedInstanceState == null && ValueAnimator.areAnimatorsEnabled()) {
+            entradaEscalonada(findViewById(R.id.autoContenido))
+        }
     }
 
     /** Los bloques aparecen uno tras otro mientras la pantalla entra, como las versiones en «Notas de versión». */
     private fun entradaEscalonada(contenido: LinearLayout) {
+        val curva = PathInterpolator(0.22f, 1f, 0.36f, 1f)
+        var orden = 0
         for (i in 0 until contenido.childCount) {
             val v = contenido.getChildAt(i)
+            if (v.visibility != View.VISIBLE) continue
             v.alpha = 0f
             v.translationY = dp(12).toFloat()
             v.animate().alpha(1f).translationY(0f)
-                .setStartDelay(90L + minOf(i, 6) * 50L)
+                .setStartDelay(90L + minOf(orden++, 6) * 50L)
                 .setDuration(440)
-                .setInterpolator(PathInterpolator(0.22f, 1f, 0.36f, 1f))
+                .setInterpolator(curva)
                 .start()
         }
     }

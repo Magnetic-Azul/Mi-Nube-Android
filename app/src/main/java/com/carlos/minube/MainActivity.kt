@@ -1,7 +1,7 @@
 package com.carlos.minube
 
 import android.Manifest
-import android.animation.AnimatorSet
+import android.animation.ValueAnimator
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.annotation.SuppressLint
@@ -341,6 +341,11 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         netCallback?.let { runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(it) } }
         updater.liberar()
         shareBar.removeCallbacks(ocultarBarra)
+        preparando = false
+        revelando = false
+        latido?.cancel()
+        conexionTexto.removeCallbacks(avisoLento)
+        conexion.animate().cancel()
         (web.parent as? ViewGroup)?.removeView(web)
         web.destroy()
         super.onDestroy()
@@ -745,6 +750,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         conexionTexto.animate().alpha(1f).setStartDelay(450).setDuration(350).start()
         conexionTexto.postDelayed(avisoLento, 7000)
         latido?.cancel()
+        if (!ValueAnimator.areAnimatorsEnabled()) return
         latido = ObjectAnimator.ofPropertyValuesHolder(
             conexionLogo,
             PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.045f),
@@ -798,9 +804,9 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
         revelando = false; preparando = false
         web.visibility = View.INVISIBLE
         web.alpha = 1f
-        if (!conexionPanel.isVisible) {
+        if (!conexionPanel.isVisible || conexionPanel.alpha < 1f) {
             conexionScroll.scrollTo(0, 0)
-            conexionPanel.alpha = 0f
+            if (!conexionPanel.isVisible) conexionPanel.alpha = 0f
             conexionPanel.visibility = View.VISIBLE
             conexionPanel.animate().alpha(1f).setStartDelay(0).setDuration(220).start()
         }
@@ -851,7 +857,7 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             lp.height = alto; lp.weight = if (sube == 0) 1f else 0f
             conexionHueco.layoutParams = lp
         }
-        if (!revelando) conexionLogo.translationY = -sube.toFloat()
+        if (mostrandoError) conexionLogo.translationY = -sube.toFloat()
     }
 
     private fun mostrarWeb() {
@@ -958,7 +964,8 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
                         web.postDelayed({ if (revelando) soltarYQuitar() }, 140)
                     }
                 } else {
-                    // Sin viaje de logo: la conexión se funde y aparece la web
+                    // Sin confirmación de pintado también hay que arrancar las animaciones pausadas.
+                    if (res == "\"v\"") web.evaluateJavascript("(window.MiNubeVuela?MiNubeVuela():0)", null)
                     conexion.animate().alpha(0f).setDuration(320).setInterpolator(suave).withEndAction { if (revelando) quitarConexion() }.start()
                 }
             }
@@ -1001,12 +1008,20 @@ var d2=rgba(getComputedStyle(document.documentElement).backgroundColor||'#fff');
             v.setPadding(barras.left, 0, barras.right, teclado)
             val abajo = if (teclado > 0) 0 else barras.bottom
             conexionScroll.setPadding(0, 0, 0, abajo)   // el panel de error no pisa la barra de gestos (el logo no se mueve)
-            (shareBar.layoutParams as ViewGroup.MarginLayoutParams).topMargin = margenBarra + barras.top
-            shareBar.requestLayout()
+            val margenes = shareBar.layoutParams as ViewGroup.MarginLayoutParams
+            val margenSuperior = margenBarra + barras.top
+            if (margenes.topMargin != margenSuperior) {
+                margenes.topMargin = margenSuperior
+                shareBar.layoutParams = margenes
+            }
             val d = resources.displayMetrics.density
-            insetArriba = barras.top / d
-            insetAbajo = abajo / d
-            enviarInsets()
+            val arribaCss = barras.top / d
+            val abajoCss = abajo / d
+            if (insetArriba != arribaCss || insetAbajo != abajoCss) {
+                insetArriba = arribaCss
+                insetAbajo = abajoCss
+                if (webLista) enviarInsets()
+            }
             WindowInsetsCompat.CONSUMED
         }
     }
